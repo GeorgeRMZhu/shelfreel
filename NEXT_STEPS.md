@@ -12,6 +12,8 @@ Writing the backend before proving demand is the #1 failure mode for solo-founde
 
 ## Track A — Ship it publicly (this week, ~half a day of real work)
 
+**Track A is all set on Apr.21**
+
 These are blocking: you can't validate anything the world can't see. Items marked
 **[delegate]** can be handed to me in a new chat with one sentence.
 

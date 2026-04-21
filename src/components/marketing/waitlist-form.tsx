@@ -6,12 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { PLATFORMS, PLATFORM_META, type Platform } from "@/lib/types";
-import { submitWaitlist } from "@/lib/api/waitlist";
 import { Loader2, CheckCircle2 } from "lucide-react";
 
 export function WaitlistForm() {
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("");
+  const [vertical, setVertical] = useState("");
   const [platforms, setPlatforms] = useState<Platform[]>([...PLATFORMS]);
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [position, setPosition] = useState<number | null>(null);
@@ -32,13 +31,35 @@ export function WaitlistForm() {
     setError(null);
     setState("loading");
     try {
-      const res = await submitWaitlist({
-        email: email.trim(),
-        role: role.trim() || undefined,
-        platforms,
-        source: "landing",
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim(),
+          vertical: vertical.trim() || undefined,
+          platforms,
+        }),
       });
-      setPosition(res.position);
+      const data: unknown = await res.json();
+      if (!res.ok) {
+        const msg =
+          typeof data === "object" &&
+          data !== null &&
+          "error" in data &&
+          typeof (data as { error: unknown }).error === "string"
+            ? (data as { error: string }).error
+            : "Something went wrong";
+        throw new Error(msg);
+      }
+      if (
+        typeof data !== "object" ||
+        data === null ||
+        !("position" in data) ||
+        typeof (data as { position: unknown }).position !== "number"
+      ) {
+        throw new Error("Unexpected response");
+      }
+      setPosition((data as { position: number }).position);
       setState("done");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -92,8 +113,8 @@ export function WaitlistForm() {
             What do you sell? (optional)
           </label>
           <Input
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
+            value={vertical}
+            onChange={(e) => setVertical(e.target.value)}
             placeholder="e.g. beauty, home goods, 3C"
           />
         </div>

@@ -3,8 +3,8 @@ import { sleep } from "../utils";
 export interface WaitlistEntry {
   email: string;
   platforms: string[];
-  role?: string;
-  source?: string;
+  /** Vertical / category (e.g. beauty, 3C) — maps to Supabase `vertical`. */
+  vertical?: string;
   createdAt: string;
 }
 

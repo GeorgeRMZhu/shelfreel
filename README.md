@@ -62,6 +62,9 @@ shelfreel/
 │   │   ├── layout.tsx         # root layout (fonts, globals)
 │   │   ├── globals.css        # Tailwind layers + theme
 │   │   ├── page.tsx           # landing page
+│   │   ├── api/
+│   │   │   └── waitlist/      # POST waitlist (mock or Supabase)
+│   │   │       └── route.ts
 │   │   └── prototype/         # clickable prototype
 │   │       ├── layout.tsx
 │   │       └── page.tsx
@@ -77,9 +80,10 @@ shelfreel/
 │       ├── mock/              # fake implementations (prototype)
 │       │   ├── generation.ts
 │       │   └── waitlist.ts
+│       ├── live/              # real services (Supabase, etc.)
+│       │   └── waitlist.ts
 │       └── api/               # real implementations (filled in during Phase 1)
-│           ├── generation.ts
-│           └── waitlist.ts
+│           └── generation.ts
 ├── tailwind.config.ts
 ├── postcss.config.mjs
 ├── next.config.ts
