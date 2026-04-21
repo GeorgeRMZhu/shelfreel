@@ -8,6 +8,8 @@
  * See docs/DECISIONS.md ADR-004 for rationale.
  */
 
+import { getPublicSiteUrl } from "./site-url";
+
 export type FeatureMode = "mock" | "live";
 
 const globalMode: FeatureMode =
@@ -41,5 +43,4 @@ export function isLive(feature: FeatureKey): boolean {
   return modeFor(feature) === "live";
 }
 
-export const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+export const APP_URL = getPublicSiteUrl();

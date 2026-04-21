@@ -20,11 +20,14 @@ These are blocking: you can't validate anything the world can't see. Items marke
   - **Done.  Registered in Namecheap for 11.98/yr.**
 - Create a GitHub repo (private is fine for now) and push the current code.
   - `gh repo create shelfreel --private --source . --push` or via the web UI.
+  - **Done.  Repo created.  GeorgeRMZhu/Shelfreel.**
 - Connect the repo to Vercel. Import the project → Vercel auto-detects Next.js. No env vars needed yet (`FEATURE_MODE` defaults to `mock`).
 - Point the domain at Vercel (Vercel DNS or Cloudflare CNAME `@ → cname.vercel-dns.com`). Enable HTTPS (automatic).
+  - **Done.  Both [Shelfreel.com](http://Shelfreel.com) & [www.shelfreel.com](http://www.shelfreel.com) has asigned to Vercel.**
 - Add the real domain to `NEXT_PUBLIC_SITE_URL` in Vercel env, and to `generateMetadata()` in `src/app/layout.tsx` for canonical + OG URLs. **[delegate]**
 - Generate a 1200×630 OG image (social share card) and wire it into metadata. **[delegate]**
 - Verify the public URL: hero loads, **Try the live demo** and **Back to site** both navigate, waitlist form submits (even to the mock), all 4 preview cards are the same size.
+  - **Done.  Upper job is done by AI Agent.  Website works**
 
 **Exit check:** you can text a friend `https://shelfreel.com`, they tap through landing → prototype → back → waitlist on their phone, and nothing looks broken.
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { getPublicSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const inter = Inter({
@@ -14,20 +15,33 @@ const display = Space_Grotesk({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "ShelfReel — One product. Every channel. 90 seconds.",
-  description:
-    "AI video for multi-platform e-commerce sellers. Upload a product once, get platform-native video for TikTok Shop, Shopify, Meta Reels, and YouTube Shorts.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  ),
-  openGraph: {
+export function generateMetadata(): Metadata {
+  const siteUrl = getPublicSiteUrl();
+  const metadataBase = new URL(`${siteUrl}/`);
+
+  return {
     title: "ShelfReel — One product. Every channel. 90 seconds.",
     description:
-      "AI video for multi-platform e-commerce sellers. TikTok Shop, Shopify, Meta, YouTube Shorts — rendered natively per platform.",
-    type: "website",
-  },
-};
+      "AI video for multi-platform e-commerce sellers. Upload a product once, get platform-native video for TikTok Shop, Shopify, Meta Reels, and YouTube Shorts.",
+    metadataBase,
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      title: "ShelfReel — One product. Every channel. 90 seconds.",
+      description:
+        "AI video for multi-platform e-commerce sellers. TikTok Shop, Shopify, Meta, YouTube Shorts — rendered natively per platform.",
+      type: "website",
+      url: siteUrl,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "ShelfReel — One product. Every channel. 90 seconds.",
+      description:
+        "AI video for multi-platform e-commerce sellers. TikTok Shop, Shopify, Meta, YouTube Shorts — rendered natively per platform.",
+    },
+  };
+}
 
 export default function RootLayout({
   children,
