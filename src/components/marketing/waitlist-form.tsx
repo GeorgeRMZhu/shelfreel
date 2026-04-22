@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { PLATFORMS, PLATFORM_META, type Platform } from "@/lib/types";
+import { captureEvent } from "@/lib/analytics/events";
 import { Loader2, CheckCircle2 } from "lucide-react";
 
 export function WaitlistForm() {
@@ -26,6 +27,7 @@ export function WaitlistForm() {
     e.preventDefault();
     if (!email.trim()) {
       setError("Email required");
+      captureEvent("waitlist_submit", { outcome: "fail" });
       return;
     }
     setError(null);
@@ -61,9 +63,11 @@ export function WaitlistForm() {
       }
       setPosition((data as { position: number }).position);
       setState("done");
+      captureEvent("waitlist_submit", { outcome: "ok" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
       setState("idle");
+      captureEvent("waitlist_submit", { outcome: "fail" });
     }
   }
 

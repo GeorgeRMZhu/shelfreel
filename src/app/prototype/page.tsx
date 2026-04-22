@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowLeft,
@@ -28,9 +28,18 @@ import {
 } from "@/lib/types";
 import { TEMPLATES } from "@/lib/templates";
 import { generateVideos } from "@/lib/api/generation";
+import { captureEvent } from "@/lib/analytics/events";
 import { cn } from "@/lib/utils";
 
 type Step = "info" | "template" | "platforms" | "generating" | "results";
+
+const STEP_INDEX: Record<Step, number> = {
+  info: 1,
+  template: 2,
+  platforms: 3,
+  generating: 4,
+  results: 5,
+};
 
 const SAMPLE_PRODUCT = {
   title: "Aurora Insulated Bottle",
@@ -60,7 +69,22 @@ export default function PrototypePage() {
     );
   }
 
+  useEffect(() => {
+    captureEvent("prototype_step_enter", { step_index: STEP_INDEX[step] });
+  }, [step]);
+
+  function goToTemplate() {
+    captureEvent("prototype_step_complete", { step_index: 1 });
+    setStep("template");
+  }
+
+  function goToPlatforms() {
+    captureEvent("prototype_step_complete", { step_index: 2 });
+    setStep("platforms");
+  }
+
   async function onGenerate() {
+    captureEvent("prototype_step_complete", { step_index: 3 });
     setStep("generating");
     setResult(null);
     setCurrentEvent(undefined);
@@ -78,10 +102,14 @@ export default function PrototypePage() {
       onEvent: (ev) => setCurrentEvent(ev),
     });
     setResult(job);
+    captureEvent("prototype_step_complete", { step_index: 4 });
     setStep("results");
   }
 
   function reset() {
+    if (step === "results") {
+      captureEvent("prototype_step_complete", { step_index: 5 });
+    }
     setStep("info");
     setResult(null);
     setCurrentEvent(undefined);
@@ -97,7 +125,7 @@ export default function PrototypePage() {
           bullets={bullets}
           onTitle={setTitle}
           onBullets={setBullets}
-          onNext={() => setStep("template")}
+          onNext={goToTemplate}
         />
       )}
 
@@ -106,7 +134,7 @@ export default function PrototypePage() {
           selected={templateId}
           onSelect={setTemplateId}
           onBack={() => setStep("info")}
-          onNext={() => setStep("platforms")}
+          onNext={goToPlatforms}
         />
       )}
 

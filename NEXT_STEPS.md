@@ -37,6 +37,8 @@ These are blocking: you can't validate anything the world can't see. Items marke
 
 ## Track B — Make the waitlist real (this week, ~2 hours)
 
+**Track B is all set on Apr.22**
+
 The current waitlist writes to an in-memory array on the server. On Vercel's
 serverless runtime that means **every signup is lost on the next cold start**.
 This is the highest-leverage thing to fix.
@@ -75,8 +77,6 @@ Either way, also wire up **Resend** (or Vercel's Email) to send yourself a notif
 
 1. **Redeploy** on Vercel after changing env vars.
 
-Resend API Key: re_Ziyeeebv_573hUEhLLBg7PHFmY3rwjZUq
-
 ---
 
 ## Track C — Add analytics (this week, 30 minutes)
@@ -95,6 +95,45 @@ You cannot iterate on what you can't see. Minimum viable measurement:
 - Add Sentry's free tier for client-side errors.
 
 **[delegate]** — all of this is ~1 hour of boilerplate I can write, just hand me the PostHog + Sentry project keys.
+
+**Detailed Process on PostHog and Sentry**
+
+### **PostHog**
+
+1. Open [https://posthog.com](https://posthog.com/) → sign up / log in.
+2. Create an **organization** and **project** (often one default project is enough).
+3. In the app, open **Project settings** (gear / settings) or use the **Project API key** / **Web snippet** onboarding.
+4. You need:
+  - **Project API key** (a long string) → this is what we put in something like `NEXT_PUBLIC_POSTHOG_KEY`.
+  - **API host** (e.g. `https://us.i.posthog.com` or `https://eu.i.posthog.com`) → `NEXT_PUBLIC_POSTHOG_HOST`.
+
+Exact menu names can move slightly; search settings for **“Project API key”** or **“Snippet”**.
+
+**Docs:** [https://posthog.com/docs/getting-started/install](https://posthog.com/docs/getting-started/install)
+
+---
+
+### **Sentry**
+
+1. Open [https://sentry.io](https://sentry.io/) → sign up / log in.
+2. **Create project** → choose **Next.js** (or React if Next isn’t listed).
+3. After creation, Sentry shows a **DSN** (Data Source Name), a URL-like string.
+4. That DSN is the **client/server key** for your app (it’s not as secret as a password, but don’t post it publicly). It usually goes in `SENTRY_DSN` and/or `NEXT_PUBLIC_SENTRY_DSN` depending on how we wire the SDK.
+
+You can always find it again under: **Settings → Projects → [your project] → Client Keys (DSN)**.
+
+**Docs:** [https://docs.sentry.io/platforms/javascript/guides/nextjs/](https://docs.sentry.io/platforms/javascript/guides/nextjs/)
+
+---
+
+### **What to send the agent (when you delegate)**
+
+- PostHog: **project API key** + **host** (US vs EU).
+- Sentry: **DSN** (and if the wizard gives separate browser/server keys, both).
+
+**Do not** paste those into public chats if you care about abuse; put them in **Vercel env** and `.env.local` only, or share via a private channel you trust.
+
+If you want, next step is: you create both projects, add the keys to Vercel + `.env.local`, then say “implement Track C” and I’ll add the SDK + the six events from `NEXT_STEPS.md`.
 
 ---
 

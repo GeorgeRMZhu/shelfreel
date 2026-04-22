@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { LandingViewTracker } from "@/components/analytics/landing-view-tracker";
+import { HeroCtas } from "@/components/marketing/hero-ctas";
+import { PricingWaitlistLink } from "@/components/marketing/pricing-waitlist-link";
 import {
-  ArrowRight,
   Check,
   Clock,
   Layers,
@@ -13,8 +15,6 @@ import {
 import { MarketingNav } from "@/components/marketing/nav";
 import { PlatformPreview } from "@/components/marketing/platform-preview";
 import { WaitlistForm } from "@/components/marketing/waitlist-form";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PLATFORMS } from "@/lib/types";
@@ -23,6 +23,7 @@ import { TEMPLATES } from "@/lib/templates";
 export default function LandingPage() {
   return (
     <>
+      <LandingViewTracker />
       <MarketingNav />
 
       {/* HERO */}
@@ -48,21 +49,7 @@ export default function LandingPage() {
               who ship across channels and can&apos;t hire a video team.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="#waitlist"
-                className={buttonVariants({ size: "xl" })}
-              >
-                Get early access
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/prototype"
-                className={buttonVariants({ size: "xl", variant: "outline" })}
-              >
-                Try the live demo
-              </Link>
-            </div>
+            <HeroCtas />
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
@@ -263,6 +250,7 @@ export default function LandingPage() {
 
           <div className="mx-auto mt-14 grid max-w-5xl gap-5 md:grid-cols-3">
             <PriceCard
+              analyticsTier="free"
               name="Free"
               price="$0"
               tagline="Try it, export with watermark."
@@ -274,6 +262,7 @@ export default function LandingPage() {
               ]}
             />
             <PriceCard
+              analyticsTier="pro"
               highlighted
               name="Pro"
               price="$19"
@@ -288,6 +277,7 @@ export default function LandingPage() {
               ]}
             />
             <PriceCard
+              analyticsTier="business"
               name="Business"
               price="$49"
               suffix="/mo"
@@ -422,6 +412,7 @@ function FeatureCard({
 }
 
 function PriceCard({
+  analyticsTier,
   name,
   price,
   suffix,
@@ -429,6 +420,7 @@ function PriceCard({
   features,
   highlighted,
 }: {
+  analyticsTier: "free" | "pro" | "business";
   name: string;
   price: string;
   suffix?: string;
@@ -470,17 +462,7 @@ function PriceCard({
             </li>
           ))}
         </ul>
-        <Link
-          href="#waitlist"
-          className={cn(
-            buttonVariants({
-              variant: highlighted ? "primary" : "outline",
-            }),
-            "mt-6 w-full",
-          )}
-        >
-          Join waitlist
-        </Link>
+        <PricingWaitlistLink tier={analyticsTier} highlighted={highlighted} />
       </CardContent>
     </Card>
   );
