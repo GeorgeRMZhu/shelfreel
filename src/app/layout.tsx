@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
-import { PosthogAnalyticsProvider } from "@/components/analytics/posthog-provider";
+import { PosthogAnalyticsShell } from "@/components/analytics/posthog-analytics-shell";
 import { getPublicSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -52,7 +52,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${display.variable}`}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        <PosthogAnalyticsProvider>{children}</PosthogAnalyticsProvider>
+        <PosthogAnalyticsShell>{children}</PosthogAnalyticsShell>
       </body>
     </html>
   );
