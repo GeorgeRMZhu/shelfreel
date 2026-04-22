@@ -46,12 +46,36 @@ Two options, pick one:
 1. **Tally or Typeform embed (fastest, zero code on your side).** Replace the form with a Tally embed. You get an email every time someone signs up, plus a CSV export. Cost: free up to 100/mo, $29/mo after. **Recommended for Week 1.**
 2. **Supabase free tier (aligned with Phase 1 stack).** Create a Supabase project, add a `waitlist` table (`id`, `email`, `vertical`, `platforms[]`, `created_at`), write a real implementation in `src/lib/live/waitlist.ts`, flip `waitlist` to `live` in `src/lib/feature-flags.ts`. Cost: $0. **[delegate — I can do this in ~30 min once you've created the Supabase project and given me the URL + anon key.]**
 
+**Done.  I have chosen option 2.**
+
 Either way, also wire up **Resend** (or Vercel's Email) to send yourself a notification on every signup, and send the signer a plain "thanks, you're #N on the list" confirmation.
 
 - Picked option 1 or option 2 (circle one): 1 / 2
 - Real signups land somewhere you can see them
 - You get an email when someone signs up
 - Signer gets a confirmation email
+
+**Details of Resend + env**
+
+### **What you do (Resend + env)**
+
+1. **Sign up** at [https://resend.com](https://resend.com/) and create an **API key**.
+2. **Production:** In Resend, **verify your domain** (e.g. `shelfreel.com`) and create a sender like `waitlist@shelfreel.com` (or similar). Use that as `RESEND_FROM_EMAIL`, e.g.
+
+`ShelfReel <waitlist@shelfreel.com>`
+3. Add to `.env.local` and **Vercel → Environment Variables** (Production):
+
+
+| **Variable**            | **Purpose**                        |
+| ----------------------- | ---------------------------------- |
+| `RESEND_API_KEY`        | Resend API key                     |
+| `RESEND_FROM_EMAIL`     | Verified sender (see above)        |
+| `WAITLIST_NOTIFY_EMAIL` | Your email for “new signup” alerts |
+
+
+1. **Redeploy** on Vercel after changing env vars.
+
+Resend API Key: re_Ziyeeebv_573hUEhLLBg7PHFmY3rwjZUq
 
 ---
 

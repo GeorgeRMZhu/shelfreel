@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { WaitlistEntry } from "../mock/waitlist";
+import { sendWaitlistEmails } from "./waitlist-email";
 
 async function positionFor(
   supabase: SupabaseClient,
@@ -50,6 +51,8 @@ export async function submitWaitlistLive(
     .select("created_at")
     .single();
 
+  let createdAtForPosition: string;
+
   if (error?.code === "23505") {
     const { data: existing, error: lookupError } = await supabase
       .from("waitlist")
@@ -60,23 +63,32 @@ export async function submitWaitlistLive(
     if (lookupError || !existing) {
       throw new Error("Could not complete waitlist signup.");
     }
-
-    return {
-      ok: true,
-      position: await positionFor(supabase, existing.created_at),
-    };
+    createdAtForPosition = existing.created_at;
+  } else {
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (!inserted) {
+      throw new Error("Waitlist insert returned no row.");
+    }
+    createdAtForPosition = inserted.created_at;
   }
 
-  if (error) {
-    throw new Error(error.message);
-  }
+  const position = await positionFor(supabase, createdAtForPosition);
 
-  if (!inserted) {
-    throw new Error("Waitlist insert returned no row.");
+  try {
+    await sendWaitlistEmails({
+      signerEmail: row.email,
+      position,
+      vertical: row.vertical,
+      platforms: row.platforms,
+    });
+  } catch (e) {
+    console.error("[waitlist] Resend failed (signup still saved):", e);
   }
 
   return {
     ok: true,
-    position: await positionFor(supabase, inserted.created_at),
+    position,
   };
 }
