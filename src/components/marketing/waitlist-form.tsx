@@ -7,12 +7,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { PLATFORMS, PLATFORM_META, type Platform } from "@/lib/types";
 import { captureEvent } from "@/lib/analytics/events";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { Loader2, CheckCircle2, ChevronDown } from "lucide-react";
 
 export function WaitlistForm() {
   const [email, setEmail] = useState("");
   const [vertical, setVertical] = useState("");
   const [platforms, setPlatforms] = useState<Platform[]>([...PLATFORMS]);
+  const [showOptional, setShowOptional] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [position, setPosition] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -95,53 +96,70 @@ export function WaitlistForm() {
       className="space-y-5 rounded-2xl border border-border/70 bg-card p-6 md:p-8 shadow-sm"
     >
       <div>
-        <h3 className="font-display text-2xl tracking-tight">Get early access</h3>
+        <h3 className="font-display text-2xl tracking-tight">Get beta invite</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Join {173 + 42} sellers on the waitlist. First 50 get 50% off Pro for life.
+          30 closed-beta spots this month. First 50 signups get 50% off Pro
+          for life.
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Email</label>
-          <Input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@yourstore.com"
-            required
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">
-            What do you sell? (optional)
-          </label>
-          <Input
-            value={vertical}
-            onChange={(e) => setVertical(e.target.value)}
-            placeholder="e.g. beauty, home goods, 3C"
-          />
-        </div>
+      <div className="space-y-1.5">
+        <label className="text-xs font-medium text-muted-foreground">Work email</label>
+        <Input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@yourstore.com"
+          required
+        />
       </div>
 
-      <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">
-          Which platforms do you sell on?
-        </p>
-        <div className="flex flex-wrap gap-3">
-          {PLATFORMS.map((p) => (
-            <Checkbox
-              key={p}
-              checked={platforms.includes(p)}
-              onChange={() => togglePlatform(p)}
-              label={
-                <Badge variant="outline" className="h-7 px-2.5">
-                  {PLATFORM_META[p].label}
-                </Badge>
-              }
-            />
-          ))}
-        </div>
+      <div className="rounded-lg border border-border/70 px-3 py-2">
+        <button
+          type="button"
+          className="flex w-full items-center justify-between text-sm font-medium"
+          onClick={() => setShowOptional((v) => !v)}
+          aria-expanded={showOptional}
+        >
+          Optional details (helps us prioritize your use case)
+          <ChevronDown
+            className={`h-4 w-4 text-muted-foreground transition-transform ${showOptional ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        {showOptional ? (
+          <div className="mt-4 space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                What do you sell?
+              </label>
+              <Input
+                value={vertical}
+                onChange={(e) => setVertical(e.target.value)}
+                placeholder="e.g. beauty, home goods, 3C"
+              />
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">
+                Which platforms do you sell on?
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {PLATFORMS.map((p) => (
+                  <Checkbox
+                    key={p}
+                    checked={platforms.includes(p)}
+                    onChange={() => togglePlatform(p)}
+                    label={
+                      <Badge variant="outline" className="h-7 px-2.5">
+                        {PLATFORM_META[p].label}
+                      </Badge>
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {error ? (
@@ -158,10 +176,10 @@ export function WaitlistForm() {
       >
         {state === "loading" ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" /> Joining…
+            <Loader2 className="h-4 w-4 animate-spin" /> Submitting…
           </>
         ) : (
-          "Join the waitlist"
+          "Get beta invite"
         )}
       </Button>
 
